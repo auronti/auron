@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Auron • Sistema de Demandas TI</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<header>
+
+<img src="logo.png" class="logo">
+
+<p>Sistema de Demandas T.I</p>
+
+</header>
+
+
+<div class="container">
+
+<h2>Registrar Nova Demanda</h2>
+
+<form id="formChamado">
+
+<div class="grid">
+
+<div class="field">
+<label>Data</label>
+<input type="date" id="data" required>
+</div>
+
+<div class="field">
+<label>Setor</label>
+<input type="text" id="setor" placeholder="Ex: Administração" required>
+</div>
+
+<div class="field">
+<label>Equipamento</label>
+<input type="text" id="equipamento" placeholder="Ex: Notebook">
+</div>
+
+<div class="field">
+<label>Tombo</label>
+<input type="text" id="tombo" placeholder="Opcional">
+</div>
+
+<div class="field">
+
+<label>Tipo</label>
+
+<select id="tipo">
+
+<option>Suporte ao Usuário</option>
+<option>Manutenção</option>
+<option>Rede</option>
+<option>Instalação de Software</option>
+<option>Configuração</option>
+
+</select>
+
+</div>
+
+</div>
+
+<div class="field">
+
+<label>Descrição</label>
+
+<textarea id="descricao" placeholder="Descreva o problema"></textarea>
+
+</div>
+
+<button type="submit">
+
+Registrar Demanda
+
+</button>
+
+<p id="status"></p>
+
+</form>
+
+
+
+<h2>Demandas Registradas</h2>
+
+<table id="tabelaDemandas">
+
+<thead>
+
+<tr>
+
+<th>Data</th>
+<th>Setor</th>
+<th>Equipamento</th>
+<th>Tipo</th>
+<th>Status</th>
+<th>Ação</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+</tbody>
+
+</table>
+
+
+</div>
+
+
+<script>
+
+const API_URL = "https://script.google.com/macros/s/AKfycbxzXviXoTNpl9mXrtoYrdgz4L1WKdTLFBLFvx3meB9sQQm9J3F-jmGcLnf9Y7agxdN3/exec";
+
+
+
+document.getElementById("formChamado")
+.addEventListener("submit", function(e){
+
+e.preventDefault()
+
+const dados = new URLSearchParams({
+
+data: document.getElementById("data").value,
+setor: document.getElementById("setor").value,
+equipamento: document.getElementById("equipamento").value,
+tombo: document.getElementById("tombo").value,
+tipo: document.getElementById("tipo").value,
+descricao: document.getElementById("descricao").value
+
+})
+
+fetch(API_URL,{
+
+method:"POST",
+body:dados
+
+})
+
+.then(res => res.text())
+
+.then(() => {
+
+document.getElementById("status").innerText =
+"✔ Demanda registrada com sucesso"
+
+document.getElementById("formChamado").reset()
+
+carregarDemandas()
+
+})
+
+.catch(() => {
+
+document.getElementById("status").innerText =
+"Erro ao registrar demanda"
+
+})
+
+})
+
+
+
+function carregarDemandas(){
+
+fetch(API_URL)
+
+.then(res => res.json())
+
+.then(dados => {
+
+const tabela = document.querySelector("#tabelaDemandas tbody")
+
+tabela.innerHTML = ""
+
+dados.reverse().forEach(d => {
+
+const statusClass =
+d.status === "CONCLUÍDO" ? "concluido" : "pendente"
+
+const linha = `
+
+<tr>
+
+<td>${d.data}</td>
+<td>${d.setor}</td>
+<td>${d.equipamento}</td>
+<td>${d.tipo}</td>
+
+<td class="${statusClass}">
+${d.status}
+</td>
+
+<td>
+
+<button onclick="concluir(${d.id})">
+✔ Concluir
+</button>
+
+</td>
+
+</tr>
+
+`
+
+tabela.innerHTML += linha
+
+})
+
+})
+
+}
+
+
+
+function concluir(id){
+
+fetch(API_URL + "?concluir=" + id)
+.then(() => carregarDemandas())
+
+}
+
+
+
+carregarDemandas()
+
+</script>
+
+
+</body>
+
+</html>
